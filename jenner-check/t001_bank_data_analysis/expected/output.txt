@@ -1,0 +1,171 @@
+                                                   The Jenner System               16:29 Friday, December 18, 2026     1
+
+                                                 The CONTENTS Procedure
+
+                         Data Set Name        WORK.COPY_BANKDATA     Observations          36
+                         Member Type          DATA                   Variables             21
+                         Engine               PARQUET                Indexes               0
+                         Created              12/18/2026 16:29:45    Observation Length    192
+                         Last Modified        12/18/2026 16:29:45    Deleted Observations  0
+                         Protection                                  Compressed            NO
+                         Data Set Type                               Sorted                NO
+                         Label
+                         Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+Data Set Page Size  16384
+Max Obs per Page    85
+Filename            /tmp/work/r_140d59ef2dc24b269f88572dacffd665/work/e524fb84-22aa-4c77-a570-b8e47551f1ac/copy_bankdata
+                    .parquet
+Release Created     1.5.144
+Host Created        LINUX
+Inode Number        16548022
+Access Permission   rw-r--r--
+File Size (bytes)   14816
+
+
+                                              Variables in Creation Order
+
+                                           #    Variable          Type    Len
+
+                                           1    age               Num       8
+                                           2    job               Char     16
+                                           3    marital           Char     10
+                                           4    education         Char     24
+                                           5    default           Char      8
+                                           6    housing           Char      8
+                                           7    loan              Char      8
+                                           8    contact           Char     10
+                                           9    month             Char      4
+                                          10    day_of_week       Char      4
+                                          11    duration          Num       8
+                                          12    campaign          Num       8
+                                          13    pdays             Num       8
+                                          14    previous          Num       8
+                                          15    poutcome          Char     14
+                                          16    emp_var_rate      Num       8
+                                          17    cons_price_idx    Num       8
+                                          18    cons_conf_idx     Num       8
+                                          19    euribor3m         Num       8
+                                          20    nr_employed       Num       8
+                                          21    y                 Char      4
+
+                                                    Sorted bank data               16:29 Friday, December 18, 2026     2
+
+                                                                           Last
+                                      Marital     Housing    Customer     Contact
+                                      status       loan         age      Duration
+
+                                      married       no          76          167
+                                      divorced      yes         88           48
+                                      divorced      yes         88           96
+                                      divorced      yes         88           85
+                                      divorced      yes         88          103
+                                      divorced      yes         88           82
+                                      divorced      no          95           85
+                                      married       yes         80          415
+                                      married       no          80           95
+                                      married       yes         78           75
+                                      divorced      no          88          266
+                                      divorced      yes         88          796
+                                      divorced      yes         88          126
+                                      divorced      no          88          323
+                                      divorced      yes         88          101
+                                      divorced      yes         88          188
+                                      divorced      no          88          203
+                                      divorced      yes         88          101
+                                      divorced      yes         77          178
+                                      divorced      yes         80          158
+
+                                                3 way Contingency table            16:29 Friday, December 18, 2026     3
+
+                                                   The FREQ Procedure
+
+                                             Table 1 of poutcome by housing
+                                            Controlling for marital=divorced
+
+                                  poutcome(outcome of the previous marketing campaign)
+                                              housing(housing loan)
+
+                                  Frequency  |
+                                  Row Pct    |
+                                  Col Pct    |no      |yes     |  Total
+                                  -----------+--------+--------+
+                                  nonexistent|      4 |     12 |     16
+                                             |  25.00 |  75.00 |
+                                             | 100.00 | 100.00 |
+                                  -----------+--------+--------+
+                                  Total             4       12       16
+
+
+                                             Table 2 of poutcome by housing
+                                            Controlling for marital=married
+
+                                  poutcome(outcome of the previous marketing campaign)
+                                              housing(housing loan)
+
+                                  Frequency  |
+                                  Row Pct    |
+                                  Col Pct    |no      |yes     |  Total
+                                  -----------+--------+--------+
+                                  nonexistent|      2 |      2 |      4
+                                             |  50.00 |  50.00 |
+                                             | 100.00 | 100.00 |
+                                  -----------+--------+--------+
+                                  Total             2        2        4
+
+                   Summary statistics for age and duration for every combination of the marital loan                   4
+                                                                                   16:29 Friday, December 18, 2026
+
+                                                  The MEANS Procedure
+
+                                       N
+      marital status  personal loan  Obs  Variable  Label                                      Mean        Median
+      -----------------------------------------------------------------------------------------------------------
+      divorced        no              13  age       Customer age                         87.0769231    88.0000000
+                                          duration  last contact duration, in seconds   150.6153846   126.0000000
+
+                      yes              3  age       Customer age                         88.0000000    88.0000000
+                                          duration  last contact duration, in seconds   327.0000000   103.0000000
+
+      married         no               2  age       Customer age                         80.0000000    80.0000000
+                                          duration  last contact duration, in seconds   255.0000000   255.0000000
+
+                      yes              2  age       Customer age                         77.0000000    77.0000000
+                                          duration  last contact duration, in seconds   121.0000000   121.0000000
+      -----------------------------------------------------------------------------------------------------------
+
+                                       N
+      marital status  personal loan  Obs  Variable  Label                                   Minimum       Maximum
+      -----------------------------------------------------------------------------------------------------------
+      divorced        no              13  age       Customer age                         77.0000000    95.0000000
+                                          duration  last contact duration, in seconds    48.0000000   323.0000000
+
+                      yes              3  age       Customer age                         88.0000000    88.0000000
+                                          duration  last contact duration, in seconds    82.0000000   796.0000000
+
+      married         no               2  age       Customer age                         80.0000000    80.0000000
+                                          duration  last contact duration, in seconds    95.0000000   415.0000000
+
+                      yes              2  age       Customer age                         76.0000000    78.0000000
+                                          duration  last contact duration, in seconds    75.0000000   167.0000000
+      -----------------------------------------------------------------------------------------------------------
+
+                                   N
+  marital status  personal loan  Obs  Variable  Label                              Lower Quartile  Upper Quartile   N
+  -------------------------------------------------------------------------------------------------------------------
+  divorced        no              13  age       Customer age                           88.0000000      88.0000000  13
+                                      duration  last contact duration, in seconds      96.0000000     188.0000000  13
+
+                  yes              3  age       Customer age                           88.0000000      88.0000000   3
+                                      duration  last contact duration, in seconds      82.0000000     796.0000000   3
+
+  married         no               2  age       Customer age                           80.0000000      80.0000000   2
+                                      duration  last contact duration, in seconds      95.0000000     415.0000000   2
+
+                  yes              2  age       Customer age                           76.0000000      78.0000000   2
+                                      duration  last contact duration, in seconds      75.0000000     167.0000000   2
+  -------------------------------------------------------------------------------------------------------------------
+

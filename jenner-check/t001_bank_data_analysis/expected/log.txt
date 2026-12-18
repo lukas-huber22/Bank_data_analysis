@@ -1,0 +1,243 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /***********************************************************************************
+4
+5          Bank Data Analysis
+6
+7          ************************************************************************************/
+8
+9          /*1. Create a permanent library called project1 */
+10         libname project1 ".";
+NOTE: Libref PROJECT1 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_140d59ef2dc24b269f88572dacffd665
+11
+12         /* bundled sample of bankData.txt (same ';'-delimited layout) read with a DATA step */
+13         data copy_bankdata;
+14         	infile datalines dsd dlm=';' truncover;
+15         	length age 8 job $ 16 marital $ 10 education $ 24 default $ 8 housing $ 8 loan $ 8 contact $ 10 month $ 4 day_of_week $ 4 duration 8 campaign 8 pdays 8 previous 8 poutcome $ 14 emp_var_rate 8 cons_price_idx 8 cons_conf_idx 8 euribor3m 8 nr_employed 8 y $ 4;
+16         	input age job marital education default housing loan contact month day_of_week duration campaign pdays previous poutcome emp_var_rate cons_price_idx cons_conf_idx euribor3m nr_employed y;
+17         	datalines;
+54         ;
+55         run;
+
+NOTE: The data set WORK.COPY_BANKDATA has 36 observations and 21 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56
+57         proc contents data=copy_bankdata varnum;
+58         run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+59
+60         /*3.Create a permanent dataset/copy of the above dataset. */
+61         data project1.bankdata;
+62         	set work.copy_bankdata;
+63         	drop emp_var_rate cons_conf_idx cons_price_idx euribor3m nr_employed;
+64         	label age="Customer age" job="type of job " marital="marital status"
+65         		education="educational qualification" default="credit in default"
+66         		housing="housing loan" loan="personal loan"
+67         		contact="contact communication type " month="last contact month of year"
+68         		day_of_week="last contact day of the week "
+69         		duration="last contact duration, in seconds" campaign="number of contacts performed during this campaign and for this client" pdays=" number of days passed by after the client was last contacted from a previous campaign " previous="number of contacts performed before this campaign and for this client"
+70         		poutcome="outcome of the previous marketing campaign"
+71         		y="subscribtion to a term deposit";
+72         	rename y=term_deposit;
+73         	Title "Updated Bank Data";
+74         	where age >75 and not(job="unknown");
+75         run;
+
+NOTE: There were 20 observations read from the data set WORK.COPY_BANKDATA.
+      WHERE (age>75) and  not (job='unknown');
+NOTE: The data set PROJECT1.BANKDATA has 20 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+76
+77         /*4.1 Sort the data by the marital and housing by desc where term_deposit="yes" */
+78         proc sort data=project1.bankdata out=project1.bds;
+79         	by marital descending housing;
+80         	where term_deposit="yes";
+81         run;
+NOTE: There were 10 observations read from the data set PROJECT1.BANKDATA.
+      WHERE term_deposit='yes';
+NOTE: The data set PROJECT1.BDS has 10 observations and 16 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+82
+83         /*4.2 Print variables marital, housing, age, and duration with labels*/
+84         proc print data=project1.bankdata noobs label;
+85         	var marital housing age duration;
+86         	label marital="Marital status" housing="Housing loan" age="Customer age"
+87         		duration="Last Contact Duration";
+88         	Title "Sorted bank data";
+89         run;
+
+NOTE: There were 20 observations read from the data set PROJECT1.BANKDATA.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+90
+91         /*5.Create a 3-way contingency table where poutcome="nonexistent" */
+92         proc freq data=project1.bankdata;
+93         	table marital*poutcome*housing/nocum nopercent out=project1.contingency_table;
+94         	title"3 way Contingency table";
+95         	where poutcome="nonexistent";
+96         run;
+NOTE: There were 20 observations read from the data set PROJECT1.BANKDATA.
+      WHERE poutcome='nonexistent';
+NOTE: The data set PROJECT1.CONTINGENCY_TABLE has 4 observations and 5 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+97
+98         /*6.find mean median min max q1 q3 n for age and duration only for every combination of the marital loan*/
+99         proc means data=project1.bankdata mean median min max q1 q3 n;
+100        	var age duration;
+101        	class marital loan;
+102        	Title"Summary statistics for age and duration for every combination of the marital loan";
+103        run;
+NOTE: There were 20 observations read from the data set PROJECT1.BANKDATA.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+104
+105        /*7.create multiple side-by-side bar plots of the marital status variable */
+106        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+107
+108        proc sgplot data=PROJECT1.BANKDATA;
+109        	title height=8pt "Bar-Plots for marital";
+110        	vbar marital / fillattrs=(color=CX3870c4 transparency=0.5);
+111        	xaxis discreteorder=data;
+112        	yaxis grid;
+113        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.14 seconds
+      cpu time            0.12 seconds
+      
+
+114
+115        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+116        title;
+117
+118        /*8.create a histogram of the age variable */
+119        proc univariate data=project1.bankdata noprint;
+120        	histogram age/kernel;
+121        	where term_deposit="yes";
+122        	Title"Histogram for age when Term Deposit =yes ";
+123        run;
+NOTE: There were 10 observations read from the data set PROJECT1.BANKDATA.
+      WHERE term_deposit='yes';
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.07 seconds
+      cpu time            0.07 seconds
+      
+
+124
+125
+126        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+127
+128        proc sgplot data=PROJECT1.BANKDATA;
+129        	title height=14pt "Histogram for age when Term Deposit =yes";
+130        	histogram age / scale=count;
+131        	density age / type=Kernel;
+132        	xaxis grid;
+133        	yaxis grid;
+134        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+135
+136        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+137        title;
+138
+139        /*9.create boxplots of the duration variable */
+140
+141        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+142
+143        proc sgplot data=PROJECT1.BANKDATA;
+144        	title height=14pt "Box plot for duration";
+145        	vbox duration / category=term_deposit boxwidth=0.3
+146        		fillattrs=(transparency=0.25);
+147        	xaxis discreteorder=data valuesrotate=diagonal;
+148        	yaxis grid;
+149        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+150
+151        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+152        title;
+153
+154        /*10.create scatter plots of the age and duration  with regression lines overlayed. */
+155
+156        ods graphics / reset width=6.4in height=4.8in imagemap;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=6.4in, height=4.8in, format=SVG).
+157
+158        proc sgplot data=PROJECT1.BANKDATA;
+159        	title height=14pt "scatter plots of the age and duration";
+160        	scatter x=age y=term_deposit / group=marital;
+161        	xaxis grid;
+162        	yaxis grid;
+163        	refline "no" / axis=y lineattrs=(thickness=2 color=green) discreteoffset=0.5
+164        		label labelattrs=(color=green);
+165        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.10 seconds
+      
+
+166
+167        ods graphics / reset;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (format=SVG).
+168        title;
+169
+170

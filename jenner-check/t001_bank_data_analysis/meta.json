@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_bank_data_analysis",
+  "source_file": "bankdata .sas",
+  "source_blob_sha": "c88d50e73c5fa4f9fcad191ea11ddc2adf5f919a",
+  "source_commit": "e58b3c382e44b15bdfe3fac37ce8731927eb8451",
+  "notes": "Whole script. Edits: libname path set to '.', PROC IMPORT replaced by a DATA step reading a 36-row sample of bankData.txt inline (the runner uploads no data files), label statement: missing '=' after day_of_week added and the five dotted-name labels for dropped variables removed."
+}
